@@ -51,6 +51,10 @@ details.card{margin-top:22px}
 details summary{cursor:pointer;font-weight:700;font-size:16px}
 .manual{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .manual .full{grid-column:1/-1}
+.sub{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:20px;font-weight:800;text-transform:uppercase;margin:14px 0 0}
+.cod{display:flex;gap:8px;margin-top:10px}
+.cod input{text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.cprev{font-size:14px;color:var(--mute);margin-top:6px;min-height:1.3em}
 .sorteio{margin-top:22px;border-top:4px solid var(--or)}
 .gan{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);background:#0e0e11;padding:10px 12px;margin-bottom:6px}
 .gan .p{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:900;font-style:italic;font-size:30px;color:var(--or)}
@@ -106,8 +110,17 @@ details summary{cursor:pointer;font-weight:700;font-size:16px}
     </section>
 
     <details class="card">
-      <summary>Registrar venda feita por fora do site</summary>
-      <p style="color:var(--mute);margin:8px 0 0">Para quem pagou em dinheiro ou comprou direto com você. Os números já entram como pagos.</p>
+      <summary>Registrar pagamento</summary>
+      <h3 class="sub">Pedido feito no site</h3>
+      <p style="color:var(--mute);margin:4px 0 0">Digite o código que veio na mensagem do WhatsApp (ex.: <b>5BE1B5</b>).</p>
+      <form class="cod" id="codForm">
+        <input id="cCod" required maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Código do pedido">
+        <button class="btn ok" type="submit">Confirmar pago</button>
+      </form>
+      <div class="cprev" id="cPrev"></div>
+
+      <h3 class="sub" style="margin-top:22px">Venda feita por fora do site</h3>
+      <p style="color:var(--mute);margin:4px 0 0">Para quem pagou em dinheiro ou comprou direto com você. Os números já entram como pagos.</p>
       <form class="manual" id="manualForm">
         <div><label>Nome e sobrenome</label><input id="mNome" required placeholder="Maria Silva"></div>
         <div><label>WhatsApp</label><input id="mTel" type="tel" required placeholder="(47) 99999-9999"></div>
@@ -234,6 +247,31 @@ $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button
 $("#busca").addEventListener("input", render);
 $("#atualizar").addEventListener("click", () => carregar().then(() => toast("Atualizado")).catch((e) => toast(erro(e))));
 
+async function confirmarPedido(p) {
+  await rpc("rifa_admin_confirmar", { p_senha: senha, p_codigo: p.codigo });
+  toast("Pagamento confirmado. Números bloqueados.");
+  const txt = `Oi ${p.nome.split(" ")[0]}! Pagamento confirmado ✅\nSeus números da arrecadação: ${p.numeros.map(pad).join(", ")}.\nObrigado pela ajuda! 🚗`;
+  setTimeout(() => { if (confirm("Quer avisar a pessoa no WhatsApp?")) window.open(`https://wa.me/${p.telefone}?text=${encodeURIComponent(txt)}`, "_blank"); }, 50);
+  await carregar();
+}
+const achaCodigo = () => { const c = $("#cCod").value.trim().toUpperCase().replace(/[^0-9A-Z]/g, ""); return { c, p: pedidos.find((x) => x.codigo.toUpperCase() === c) }; };
+$("#cCod").addEventListener("input", () => {
+  const { c, p } = achaCodigo(); const el = $("#cPrev"); el.style.color = "";
+  if (!c) return (el.textContent = "");
+  if (!p) return (el.textContent = c.length >= 6 ? "Nenhum pedido com esse código." : "");
+  el.innerHTML = `<b style="color:var(--ink)">${esc(p.nome)}</b> · ${p.numeros.length} nº (${p.numeros.map(pad).join(", ")}) · <b style="color:var(--ink)">${brl(p.valor)}</b> · ${{ reservado: "aguardando pagamento", pago: "já está pago ✅", expirado: "reserva expirada", cancelado: "cancelado" }[p.status]}`;
+});
+$("#codForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await carregar().catch(() => {});
+  const { c, p } = achaCodigo();
+  if (!p) return toast(`Pedido ${c} não encontrado. Confira o código.`, 4000);
+  if (p.status === "pago") return toast(`O pedido ${p.codigo} de ${p.nome} já está pago.`, 4000);
+  if (!confirm(`Confirmar o pagamento do pedido ${p.codigo}?\n\n${p.nome}\nNúmeros: ${p.numeros.map(pad).join(", ")}\nValor: ${brl(p.valor)}${p.status !== "reservado" ? `\n\n(Este pedido estava ${p.status}; os números voltam a ser dessa pessoa se ainda estiverem livres.)` : ""}`)) return;
+  try { await confirmarPedido(p); e.target.reset(); $("#cPrev").textContent = ""; }
+  catch (err) { toast(erro(err), 5000); }
+});
+
 $("#lista").addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const p = pedidos.find((x) => x.codigo === b.dataset.c); if (!p) return;
@@ -244,13 +282,8 @@ $("#lista").addEventListener("click", async (e) => {
   if (!confirm(pergunta)) return;
   b.disabled = true;
   try {
-    await rpc(acao === "confirmar" ? "rifa_admin_confirmar" : "rifa_admin_cancelar", { p_senha: senha, p_codigo: p.codigo });
-    toast(acao === "confirmar" ? "Pagamento confirmado. Números bloqueados." : "Números liberados.");
-    if (acao === "confirmar") {
-      const txt = `Oi ${p.nome.split(" ")[0]}! Pagamento confirmado ✅\nSeus números da arrecadação: ${p.numeros.map(pad).join(", ")}.\nObrigado pela ajuda! 🚗`;
-      setTimeout(() => { if (confirm("Quer avisar a pessoa no WhatsApp?")) window.open(`https://wa.me/${p.telefone}?text=${encodeURIComponent(txt)}`, "_blank"); }, 50);
-    }
-    await carregar();
+    if (acao === "confirmar") await confirmarPedido(p);
+    else { await rpc("rifa_admin_cancelar", { p_senha: senha, p_codigo: p.codigo }); toast("Números liberados."); await carregar(); }
   } catch (err) { toast(erro(err), 5000); b.disabled = false; }
 });
 
