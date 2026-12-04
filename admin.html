@@ -66,6 +66,7 @@ details summary{cursor:pointer;font-weight:700;font-size:16px}
   <div class="card login" id="loginBox">
     <h1>Painel do organizador</h1>
     <form id="loginForm">
+      <div><label for="login">Usuário</label><input id="login" autocomplete="username" autocapitalize="words" required placeholder="Nome e sobrenome"></div>
       <div><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div>
       <button class="btn" type="submit">Entrar</button>
       <div class="err" id="loginErr"></div>
@@ -146,7 +147,7 @@ async function rpc(fn, args = {}) {
   return data;
 }
 const MSG = {
-  SENHA_INCORRETA: "Senha incorreta.", MUITAS_TENTATIVAS: "Muitas tentativas erradas. Espere 10 minutos.",
+  SENHA_INCORRETA: "Usuário ou senha incorretos.", MUITAS_TENTATIVAS: "Muitas tentativas erradas. Espere 10 minutos.",
   PEDIDO_NAO_ENCONTRADO: "Pedido não encontrado.", SORTEIO_JA_REALIZADO: "O sorteio já foi realizado.", TELEFONE_INVALIDO: "WhatsApp inválido.", NOME_INVALIDO: "Digite o nome.", NOME_INCOMPLETO: "Digite nome e sobrenome.",
   NUMERO_INVALIDO: `Use números de 1 a ${CFG.total}.`, SEM_NUMEROS: "Informe os números.", MUITOS_NUMEROS: "Máximo de 100 números por vez.",
 };
@@ -201,7 +202,9 @@ async function entrar() {
     $("#loginErr").textContent = erro(e);
   }
 }
-$("#loginForm").addEventListener("submit", (e) => { e.preventDefault(); senha = $("#senha").value; $("#loginErr").textContent = ""; entrar(); });
+/* a credencial enviada é "usuário:senha"; o usuário ignora maiúsculas e espaços extras */
+const credencial = (u, s) => u.trim().toLowerCase().replace(/\s+/g, " ") + ":" + s;
+$("#loginForm").addEventListener("submit", (e) => { e.preventDefault(); senha = credencial($("#login").value, $("#senha").value); $("#loginErr").textContent = ""; entrar(); });
 $("#sair").addEventListener("click", () => { sessionStorage.removeItem("rifa_admin"); location.reload(); });
 
 function render() {
