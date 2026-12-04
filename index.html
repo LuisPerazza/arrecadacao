@@ -491,6 +491,8 @@ function textoPedido(r) {
     `*Números:* ${r.numeros.map(pad).join(", ")}`,
     `*Quantidade:* ${r.numeros.length}`,
     `*Valor:* ${brl(r.valor)}`,
+    "",
+    `*Chave Pix (celular):* ${CFG.pix}`,
     "Vou fazer o Pix e te mando o comprovante.",
   ].join("\n");
 }
