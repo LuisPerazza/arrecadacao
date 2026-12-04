@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ajude a consertar meu carro · Arrecadação</title>
+<meta name="description" content="Escolha seus números, ajude no conserto do carro e concorra a 5 prêmios. R$ 10 por número.">
+<meta property="og:title" content="Ajude a consertar meu carro 🚗">
+<meta property="og:description" content="490 números a R$ 10. Concorra a iPhone 13, RTX 3050, kit de som e mais.">
+<meta property="og:image" content="carro.jpg">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b0d; --panel:#141418; --panel2:#1c1c22; --line:#2a2a33;
+  --ink:#f3f1ec; --mute:#9c9aa3; --or:#ff6a13; --or2:#ff8a3d; --yel:#ffc21a;
+  --ok:#25d366; --bad:#ff4d4d;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Barlow",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:96px}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.01em}
+a{color:var(--or2)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.check{height:14px;background:
+  conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/14px 14px;opacity:.9}
+
+/* topo */
+.hero{position:relative;overflow:hidden;border-bottom:4px solid var(--or)}
+.hero-img{position:absolute;inset:0;background:#15151a center/cover no-repeat}
+.hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,.25) 0%,rgba(11,11,13,.55) 45%,var(--bg) 100%)}
+.hero.sem-foto .hero-img{background:radial-gradient(120% 80% at 80% 0%,#3a1a07 0%,#0b0b0d 60%)}
+.hero-in{position:relative;padding:56px 0 34px}
+.tag{display:inline-flex;gap:8px;align-items:center;background:var(--or);color:#111;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;padding:5px 12px;transform:skewX(-12deg)}
+.tag span{transform:skewX(12deg)}
+.hero h1{margin:14px 0 6px;font-size:clamp(44px,9vw,92px);line-height:.9;font-weight:900;font-style:italic;text-transform:uppercase}
+.hero h1 em{color:var(--or);font-style:inherit}
+.hero p.sub{margin:0;color:#d9d6cf;font-size:18px;max-width:560px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.stat{background:rgba(20,20,24,.85);border:1px solid var(--line);border-left:4px solid var(--or);padding:10px 16px;backdrop-filter:blur(6px)}
+.stat b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:30px;line-height:1;font-weight:800}
+.stat small{color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+
+.cd{display:flex;gap:8px;margin-top:22px;align-items:stretch;flex-wrap:wrap}
+.cd-lbl{width:100%;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.cd div{background:#000;border:1px solid var(--line);min-width:70px;text-align:center;padding:8px 6px}
+.cd b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:38px;line-height:1;color:var(--yel);font-variant-numeric:tabular-nums}
+.cd small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+
+.prog{margin-top:22px;max-width:560px}
+.bar{height:12px;background:#24242b;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--or) 0 10px,var(--or2) 10px 20px);transition:width .6s}
+.prog p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+
+section{padding:40px 0 8px}
+h2{font-size:34px;margin:0 0 16px;font-weight:800;font-style:italic;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+h2::before{content:"";width:22px;height:22px;background:var(--or);transform:skewX(-14deg)}
+
+/* prêmios */
+.premios{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.premio{background:var(--panel);border:1px solid var(--line);padding:16px;position:relative;overflow:hidden}
+.premio .pos{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:900;font-style:italic;font-size:54px;line-height:.8;color:var(--or);opacity:.95}
+.premio h3{margin:8px 0 2px;font-size:22px;font-weight:800;text-transform:uppercase;line-height:1.05}
+.premio small{color:var(--mute)}
+.premio:first-child{border-color:var(--or);background:linear-gradient(160deg,#2a1406,#141418 60%)}
+
+/* cadastro */
+.card{background:var(--panel);border:1px solid var(--line);padding:20px}
+.cad form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+label{display:block;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+input{width:100%;background:#0e0e11;border:1px solid #34343e;color:var(--ink);font:inherit;font-size:17px;padding:12px 14px;border-radius:0;outline:none}
+input:focus{border-color:var(--or)}
+.btn{background:var(--or);color:#111;border:0;font-weight:700;padding:13px 22px;text-transform:uppercase;letter-spacing:.04em;font-size:15px}
+.btn:hover{background:var(--or2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #3a3a44}
+.btn.wa{background:var(--ok);color:#06210f}
+.ola{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ola b{font-size:18px}
+.linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;padding:0;font-size:14px}
+.msg{font-size:14px;margin-top:8px;min-height:1.2em}
+.msg.err{color:var(--bad)}
+
+/* grade */
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:0 0 12px}
+.legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border:1px solid #444}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input{max-width:160px;padding:9px 12px;font-size:15px}
+.tools .btn{padding:9px 14px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px}
+.n{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;background:#1a1a20;border:1px solid #2c2c35;color:var(--ink);font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:19px;padding:0;font-variant-numeric:tabular-nums;transition:transform .08s}
+.n:hover:not(:disabled){border-color:var(--or)}
+.n:active:not(:disabled){transform:scale(.94)}
+.n.sel{background:var(--or);border-color:var(--or);color:#111}
+.n.res{background:repeating-linear-gradient(-45deg,#3a2e07 0 6px,#2a2205 6px 12px);border-color:#5a4708;color:#cfa92e;cursor:not-allowed}
+.n.pago{background:#111;border-color:#1d1d22;color:#4a4950;text-decoration:line-through;cursor:not-allowed}
+.n.meu{outline:2px solid var(--ok);outline-offset:-2px}
+.lg-livre{background:#1a1a20}.lg-sel{background:var(--or)}
+.lg-res{background:repeating-linear-gradient(-45deg,#3a2e07 0 3px,#2a2205 3px 6px)}.lg-pago{background:#111}
+.loading{color:var(--mute);padding:20px 0}
+
+/* meus pedidos */
+.pedidos{display:grid;gap:10px}
+.ped{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--yel);padding:14px 16px;display:grid;gap:4px}
+.ped.pago{border-left-color:var(--ok)}
+.ped.expirado,.ped.cancelado{border-left-color:#555;opacity:.7}
+.ped .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ped .st{font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+.ped .nums{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:20px;letter-spacing:.03em}
+.ped small{color:var(--mute)}
+
+/* como funciona */
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;counter-reset:p}
+.passo{background:var(--panel);border:1px solid var(--line);padding:16px}
+.passo::before{counter-increment:p;content:counter(p);display:inline-grid;place-items:center;width:32px;height:32px;background:var(--or);color:#111;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:900;font-size:22px;transform:skewX(-12deg);margin-bottom:8px}
+.passo p{margin:0;color:#d4d1ca}
+
+/* barra inferior */
+.cart{position:fixed;left:0;right:0;bottom:0;background:rgba(14,14,17,.96);border-top:3px solid var(--or);backdrop-filter:blur(8px);z-index:20;padding:12px 0 calc(12px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s}
+.cart.on{transform:none}
+.cart .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cart .info b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:28px;font-weight:800;line-height:1}
+.cart .info small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.cart .acts{display:flex;gap:8px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--or);max-width:440px;width:100%;padding:22px;max-height:92vh;overflow:auto}
+.box h3{margin:0 0 6px;font-size:30px;font-weight:800;font-style:italic;text-transform:uppercase}
+.box ol{padding-left:20px;margin:12px 0}
+.box li{margin-bottom:14px}
+.pix{display:flex;gap:8px;margin-top:6px}
+.pix code{flex:1;background:#0e0e11;border:1px solid #34343e;padding:10px 12px;font-size:17px;letter-spacing:.04em}
+.box .btn{width:100%;margin-top:6px}
+.box .pix .btn{width:auto;margin:0}
+.resumo{background:#0e0e11;border:1px solid var(--line);padding:10px 12px;font-size:15px}
+
+footer{margin-top:40px;color:var(--mute);font-size:13px;padding:24px 0 10px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#222;border:1px solid var(--or);padding:10px 16px;z-index:60;display:none;max-width:90vw;font-size:15px}
+@media (max-width:640px){
+  .cad form{grid-template-columns:1fr}
+  .hero-in{padding:120px 0 26px}
+  .cd div{min-width:62px}.cd b{font-size:32px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+  .n{font-size:17px}
+  .cart .btn{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div class="hero-img" id="heroImg"></div>
+  <div class="wrap hero-in">
+    <span class="tag"><span>🏁 Arrecadação beneficente</span></span>
+    <h1>Ajude a consertar<br><em>meu carro</em></h1>
+    <p class="sub">Escolha seus números, faça o Pix e concorra a 5 prêmios. Cada número ajuda a colocar o carro de volta na pista.</p>
+    <div class="stats">
+      <div class="stat"><b id="sPreco">R$ 10</b><small>por número</small></div>
+      <div class="stat"><b id="sTotal">490</b><small>números</small></div>
+      <div class="stat"><b>5</b><small>prêmios</small></div>
+    </div>
+    <div class="cd" id="cd" aria-live="off">
+      <span class="cd-lbl">Sorteio em 20/12/2026 ou quando acabarem os números</span>
+      <div><b id="cdD">--</b><small>dias</small></div>
+      <div><b id="cdH">--</b><small>horas</small></div>
+      <div><b id="cdM">--</b><small>min</small></div>
+      <div><b id="cdS">--</b><small>seg</small></div>
+    </div>
+    <div class="prog">
+      <div class="bar"><i id="progBar"></i></div>
+      <p id="progTxt">Carregando números…</p>
+    </div>
+  </div>
+</header>
+<div class="check"></div>
+
+<main class="wrap">
+  <section>
+    <h2>Prêmios</h2>
+    <div class="premios" id="premios"></div>
+  </section>
+
+  <section>
+    <h2>Como funciona</h2>
+    <div class="passos">
+      <div class="passo"><p>Cadastre seu <b>nome</b> e <b>WhatsApp</b>.</p></div>
+      <div class="passo"><p>Toque nos números livres que quiser e clique em <b>Pagar</b>. Eles ficam reservados para você.</p></div>
+      <div class="passo"><p>Envie o pedido no <b>WhatsApp</b> e faça o <b>Pix</b> do valor.</p></div>
+      <div class="passo"><p>Quando o pagamento for confirmado, seus números ficam <b>garantidos</b>.</p></div>
+    </div>
+  </section>
+
+  <section id="cadastro">
+    <h2>Seu cadastro</h2>
+    <div class="card cad" id="cadBox">
+      <form id="cadForm" novalidate>
+        <div><label for="fNome">Nome</label><input id="fNome" autocomplete="name" maxlength="80" placeholder="Seu nome" required></div>
+        <div><label for="fTel">WhatsApp</label><input id="fTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(47) 99999-9999" required></div>
+        <button class="btn" type="submit" id="cadBtn">Cadastrar</button>
+      </form>
+      <div class="msg" id="cadMsg"></div>
+    </div>
+    <div class="card ola" id="olaBox" hidden>
+      <div><b id="olaNome"></b><br><small style="color:var(--mute)" id="olaTel"></small></div>
+      <button class="linkbtn" id="sairBtn" type="button">Não é você? Trocar cadastro</button>
+    </div>
+  </section>
+
+  <section id="numeros">
+    <h2>Escolha seus números</h2>
+    <div class="legend">
+      <span><i class="lg-livre"></i>Livre</span>
+      <span><i class="lg-sel"></i>Selecionado</span>
+      <span><i class="lg-res"></i>Reservado (aguardando Pix)</span>
+      <span><i class="lg-pago"></i>Vendido</span>
+    </div>
+    <div class="tools">
+      <input id="busca" type="number" inputmode="numeric" min="1" placeholder="Ir para nº">
+      <button class="btn ghost" type="button" id="surpresa">🎲 Número da sorte</button>
+      <button class="btn ghost" type="button" id="limpar">Limpar seleção</button>
+    </div>
+    <div class="grid" id="grid"><div class="loading">Carregando números…</div></div>
+  </section>
+
+  <section id="meus" hidden>
+    <h2>Meus pedidos</h2>
+    <div class="pedidos" id="pedidos"></div>
+  </section>
+
+  <footer>
+    Dúvidas? Chame no WhatsApp <a id="waFooter" href="#">(47) 99677-0506</a>.
+    Números reservados e não pagos são liberados em <span id="hrs">12</span> horas.
+  </footer>
+</main>
+
+<div class="cart" id="cart">
+  <div class="wrap">
+    <div class="info"><b id="cartQtd">0 números</b><small id="cartNums"></small></div>
+    <div class="acts"><button class="btn" id="pagarBtn" type="button">Pagar R$ 0</button></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="box">
+    <h3 id="mTitle">Números reservados!</h3>
+    <div class="resumo" id="mResumo"></div>
+    <ol>
+      <li><b>Envie o pedido no WhatsApp</b>
+        <a class="btn wa" id="mWa" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:8px">Enviar pedido no WhatsApp</a></li>
+      <li><b>Faça o Pix</b> de <b id="mValor"></b> para a chave (celular):
+        <div class="pix"><code id="mPix"></code><button class="btn" type="button" id="copiarPix">Copiar</button></div></li>
+      <li>Assim que o pagamento for confirmado, seus números ficam <b>garantidos</b>. A reserva vale por <span id="mHrs">12</span> horas.</li>
+    </ol>
+    <button class="btn ghost" type="button" id="mFechar">Fechar</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======= CONFIGURAÇÃO ======= */
+const CFG = {
+  supabaseUrl: "https://kdgmxsfvkffepwmsiprn.supabase.co",
+  supabaseKey: "sb_publishable_cyV1AbyKEJ_v_LMbD_1_IQ_71Ju1_EN",
+  whatsapp: "5547996770506",
+  pix: "47996770506",
+  sorteio: "2026-12-20T20:00:00-03:00",
+  premios: [
+    ["iPhone 13 128GB", "R$ 1.500"],
+    ["Placa de vídeo RTX 3050 6GB", "R$ 1.500"],
+    ["Kit Som Automotivo", "R$ 800"],
+    ["Micro-ondas", "R$ 500"],
+    ["Shark Pod", "R$ 100"],
+  ],
+};
+/* ============================ */
+
+const $ = (s) => document.querySelector(s);
+const brl = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const pad = (n) => String(n).padStart(3, "0");
+const fmtTel = (t) => { const d = String(t).replace(/\D/g, "").replace(/^55/, ""); return d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : t; };
+
+let estado = { total: 490, preco: 10, horas_reserva: 12, ocupados: new Map() };
+let sel = new Set();
+let meus = new Set();
+let user = null;
+try { user = JSON.parse(localStorage.getItem("rifa_user") || "null"); } catch (e) {}
+
+async function rpc(fn, args = {}) {
+  const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: CFG.supabaseKey, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((data && data.message) || `Erro ${r.status}`);
+  return data;
+}
+
+const ERROS = {
+  TELEFONE_INVALIDO: "WhatsApp inválido. Use DDD + número, ex.: (47) 99999-9999.",
+  NOME_INVALIDO: "Digite seu nome.",
+  CADASTRO_INVALIDO: "Seu cadastro não foi encontrado. Cadastre-se de novo.",
+  MUITAS_RESERVAS: "Você já tem 3 pedidos aguardando pagamento. Pague ou aguarde antes de reservar mais.",
+  MUITOS_NUMEROS: "Máximo de 100 números por pedido.",
+  SEM_NUMEROS: "Escolha pelo menos um número.",
+  NUMERO_INVALIDO: "Número inválido.",
+};
+const msgErro = (e) => { const m = String(e.message || e); for (const k in ERROS) if (m.includes(k)) return ERROS[k]; return "Não deu certo agora. Confira sua internet e tente de novo."; };
+
+function toast(t, ms = 3200) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => (el.style.display = "none"), ms); }
+
+/* foto do carro (opcional): coloque um arquivo carro.jpg na mesma pasta */
+(function () { const img = new Image(); img.onload = () => ($("#heroImg").style.backgroundImage = "url(carro.jpg)"); img.onerror = () => $("#hero").classList.add("sem-foto"); img.src = "carro.jpg"; })();
+
+/* prêmios */
+$("#premios").innerHTML = CFG.premios.map(([n, v], i) => `<div class="premio"><div class="pos">${i + 1}º</div><h3>${n}</h3><small>${v}</small></div>`).join("");
+$("#waFooter").href = `https://wa.me/${CFG.whatsapp}`;
+
+/* contagem regressiva */
+const alvo = new Date(CFG.sorteio).getTime();
+function tick() {
+  let s = Math.max(0, Math.floor((alvo - Date.now()) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60); s %= 60;
+  $("#cdD").textContent = d; $("#cdH").textContent = String(h).padStart(2, "0");
+  $("#cdM").textContent = String(m).padStart(2, "0"); $("#cdS").textContent = String(s).padStart(2, "0");
+}
+tick(); setInterval(tick, 1000);
+
+/* cadastro */
+function renderUser() {
+  const ok = !!user;
+  $("#cadBox").hidden = ok; $("#olaBox").hidden = !ok; $("#meus").hidden = !ok;
+  if (ok) { $("#olaNome").textContent = `Olá, ${user.nome}!`; $("#olaTel").textContent = `WhatsApp ${fmtTel(user.telefone)}`; }
+  updateCart();
+}
+$("#cadForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const nome = $("#fNome").value.trim(), tel = $("#fTel").value.trim();
+  $("#cadMsg").className = "msg err";
+  if (nome.length < 2) return ($("#cadMsg").textContent = ERROS.NOME_INVALIDO);
+  if (tel.replace(/\D/g, "").length < 10) return ($("#cadMsg").textContent = ERROS.TELEFONE_INVALIDO);
+  $("#cadBtn").disabled = true; $("#cadMsg").textContent = "";
+  try {
+    user = await rpc("rifa_cadastrar", { p_nome: nome, p_telefone: tel });
+    localStorage.setItem("rifa_user", JSON.stringify(user));
+    renderUser(); carregarMeus();
+    toast("Cadastro feito! Agora escolha seus números.");
+    if (sel.size) $("#pagarBtn").focus(); else document.getElementById("numeros").scrollIntoView();
+  } catch (e) { $("#cadMsg").textContent = msgErro(e); }
+  finally { $("#cadBtn").disabled = false; }
+});
+$("#fTel").addEventListener("input", (e) => {
+  const d = e.target.value.replace(/\D/g, "").slice(0, 11);
+  e.target.value = d.length > 6 ? `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d;
+});
+$("#sairBtn").addEventListener("click", () => { localStorage.removeItem("rifa_user"); user = null; meus.clear(); renderUser(); renderGrid(); });
+
+/* grade */
+function renderGrid() {
+  const g = $("#grid"); const frag = document.createDocumentFragment();
+  for (let i = 1; i <= estado.total; i++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "n"; b.textContent = pad(i); b.dataset.n = i;
+    const st = estado.ocupados.get(i);
+    if (st === "p") { b.classList.add("pago"); b.disabled = true; b.title = "Vendido"; }
+    else if (st === "r") { b.classList.add("res"); b.disabled = true; b.title = "Reservado"; }
+    else if (sel.has(i)) b.classList.add("sel");
+    if (meus.has(i)) b.classList.add("meu");
+    frag.appendChild(b);
+  }
+  g.replaceChildren(frag);
+  const vend = [...estado.ocupados.values()].filter((s) => s === "p").length;
+  const res = estado.ocupados.size - vend;
+  const livres = estado.total - estado.ocupados.size;
+  $("#progBar").style.width = (100 * estado.ocupados.size / estado.total) + "%";
+  $("#progTxt").textContent = `${vend} vendidos · ${res} reservados · ${livres} livres`;
+  $("#sTotal").textContent = estado.total; $("#sPreco").textContent = brl(estado.preco).replace(",00", "");
+  $("#hrs").textContent = estado.horas_reserva; $("#mHrs").textContent = estado.horas_reserva;
+}
+$("#grid").addEventListener("click", (e) => {
+  const b = e.target.closest(".n"); if (!b || b.disabled) return;
+  const n = +b.dataset.n;
+  if (sel.has(n)) { sel.delete(n); b.classList.remove("sel"); } else { sel.add(n); b.classList.add("sel"); }
+  updateCart();
+});
+$("#limpar").addEventListener("click", () => { sel.clear(); renderGrid(); updateCart(); });
+$("#surpresa").addEventListener("click", () => {
+  const livres = []; for (let i = 1; i <= estado.total; i++) if (!estado.ocupados.has(i) && !sel.has(i)) livres.push(i);
+  if (!livres.length) return toast("Não há mais números livres.");
+  const n = livres[Math.floor(Math.random() * livres.length)]; sel.add(n); renderGrid(); updateCart(); irPara(n);
+});
+function irPara(n) { const b = $(`.n[data-n="${n}"]`); if (b) { b.scrollIntoView({ block: "center", behavior: "smooth" }); b.animate([{ transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 500 }); } }
+$("#busca").addEventListener("change", (e) => { const n = +e.target.value; if (n >= 1 && n <= estado.total) irPara(n); });
+
+function updateCart() {
+  const q = sel.size, lista = [...sel].sort((a, b) => a - b);
+  $("#cart").classList.toggle("on", q > 0);
+  $("#cartQtd").textContent = `${q} ${q === 1 ? "número" : "números"}`;
+  $("#cartNums").textContent = lista.map(pad).join(", ");
+  $("#pagarBtn").textContent = `Pagar ${brl(q * estado.preco)}`;
+}
+
+async function carregarEstado() {
+  try {
+    const d = await rpc("rifa_estado");
+    estado = { total: d.total, preco: Number(d.preco), horas_reserva: d.horas_reserva, ocupados: new Map(d.ocupados.map(([n, s]) => [n, s])) };
+    let tirou = [];
+    for (const n of sel) if (estado.ocupados.has(n)) { sel.delete(n); tirou.push(n); }
+    if (tirou.length) toast(`O(s) número(s) ${tirou.map(pad).join(", ")} acabou de ser escolhido por outra pessoa.`, 5000);
+    renderGrid(); updateCart();
+  } catch (e) { $("#progTxt").textContent = "Não foi possível carregar os números. Atualize a página."; }
+}
+
+/* pagar */
+let pagando = false;
+$("#pagarBtn").addEventListener("click", async () => {
+  if (pagando || !sel.size) return;
+  if (!user) { toast("Primeiro faça seu cadastro com nome e WhatsApp."); document.getElementById("cadastro").scrollIntoView(); $("#fNome").focus(); return; }
+  pagando = true; $("#pagarBtn").disabled = true; $("#pagarBtn").textContent = "Reservando…";
+  try {
+    const r = await rpc("rifa_reservar", { p_participante: user.id, p_numeros: [...sel] });
+    sel.clear();
+    abrirModal(r);
+    await carregarEstado(); carregarMeus();
+  } catch (e) {
+    const m = String(e.message);
+    if (m.includes("OCUPADOS")) {
+      const ns = (m.split("OCUPADOS:")[1] || "").split(",").filter(Boolean).map(Number);
+      toast(ns.length ? `Os números ${ns.map(pad).join(", ")} acabaram de ser pegos por outra pessoa. Escolha outros.` : "Algum número acabou de ser pego. Confira a seleção.", 6000);
+      await carregarEstado();
+    } else if (m.includes("CADASTRO_INVALIDO")) {
+      localStorage.removeItem("rifa_user"); user = null; renderUser(); toast(ERROS.CADASTRO_INVALIDO);
+    } else toast(msgErro(e), 5000);
+  } finally { pagando = false; $("#pagarBtn").disabled = false; updateCart(); }
+});
+
+function textoPedido(r) {
+  return [
+    "Olá! Quero participar da arrecadação do carro 🚗",
+    `*Pedido:* ${r.codigo}`,
+    `*Nome:* ${user.nome}`,
+    `*WhatsApp:* ${fmtTel(user.telefone)}`,
+    `*Números:* ${r.numeros.map(pad).join(", ")}`,
+    `*Quantidade:* ${r.numeros.length}`,
+    `*Valor:* ${brl(r.valor)}`,
+    "Vou fazer o Pix e te mando o comprovante.",
+  ].join("\n");
+}
+function abrirModal(r) {
+  $("#mResumo").innerHTML = `Pedido <b>${r.codigo}</b><br>${r.numeros.length} ${r.numeros.length === 1 ? "número" : "números"}: <b>${r.numeros.map(pad).join(", ")}</b><br>Total: <b>${brl(r.valor)}</b>`;
+  $("#mValor").textContent = brl(r.valor);
+  $("#mPix").textContent = CFG.pix;
+  $("#mWa").href = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(textoPedido(r))}`;
+  $("#modal").classList.add("on");
+}
+$("#mFechar").addEventListener("click", () => $("#modal").classList.remove("on"));
+$("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").classList.remove("on"); });
+$("#copiarPix").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(CFG.pix); toast("Chave Pix copiada!"); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($("#mPix")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selecione e copie a chave."); }
+});
+
+/* meus pedidos */
+const STATUS = { reservado: "⏳ Aguardando pagamento", pago: "✅ Pago, números garantidos", expirado: "Reserva expirada", cancelado: "Cancelado" };
+let meusPedidos = [];
+async function carregarMeus() {
+  if (!user) return;
+  try {
+    meusPedidos = await rpc("rifa_meus_pedidos", { p_participante: user.id });
+    meus = new Set(meusPedidos.filter((p) => p.status === "pago" || p.status === "reservado").flatMap((p) => p.numeros));
+    $("#pedidos").innerHTML = meusPedidos.length ? meusPedidos.map((p) => `
+      <div class="ped ${p.status}">
+        <div class="top"><span class="st">${STATUS[p.status]}</span><small>Pedido ${p.codigo} · ${brl(p.valor)}</small></div>
+        <div class="nums">${p.numeros.map(pad).join(" · ")}</div>
+        ${p.status === "reservado" ? `<small>Reserva até ${new Date(p.expira_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}. <a href="#" data-reabrir="${p.codigo}">Ver Pix e WhatsApp</a></small>` : ""}
+      </div>`).join("") : `<div class="card" style="color:var(--mute)">Você ainda não fez nenhum pedido.</div>`;
+    renderGrid();
+  } catch (e) {}
+}
+$("#pedidos").addEventListener("click", (e) => {
+  const c = e.target.dataset && e.target.dataset.reabrir; if (!c) return;
+  e.preventDefault(); const p = meusPedidos.find((x) => x.codigo === c); if (p) abrirModal(p);
+});
+
+renderUser();
+carregarEstado().then(carregarMeus);
+setInterval(() => { if (!document.hidden) { carregarEstado(); carregarMeus(); } }, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { carregarEstado(); carregarMeus(); } });
+</script>
+</body>
+</html>

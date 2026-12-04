@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel do organizador · Arrecadação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0d;--panel:#141418;--line:#2a2a33;--ink:#f3f1ec;--mute:#9c9aa3;--or:#ff6a13;--or2:#ff8a3d;--yel:#ffc21a;--ok:#25d366;--bad:#ff4d4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Barlow",system-ui,sans-serif}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-style:italic;text-transform:uppercase;font-weight:800;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid var(--or);padding-bottom:12px;margin-bottom:18px;flex-wrap:wrap}
+header h1{font-size:34px}
+a{color:var(--or2)}
+input{background:#0e0e11;border:1px solid #34343e;color:var(--ink);font:inherit;font-size:16px;padding:10px 12px;width:100%;outline:none}
+input:focus{border-color:var(--or)}
+label{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.btn{background:var(--or);color:#111;border:0;font:inherit;font-weight:700;padding:10px 16px;text-transform:uppercase;font-size:13px;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ok{background:var(--ok);color:#06210f}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #3a3a44}
+.btn.bad{background:transparent;color:var(--bad);border:1px solid #5a2323}
+.card{background:var(--panel);border:1px solid var(--line);padding:18px}
+.login{max-width:380px;margin:12vh auto 0}
+.login form{display:grid;gap:12px;margin-top:14px}
+.err{color:var(--bad);min-height:1.3em;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--or);padding:12px 14px}
+.kpi b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:30px;line-height:1;font-weight:800}
+.kpi small{color:var(--mute);text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:var(--panel);border:1px solid var(--line);color:var(--mute);padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--or);color:#111;border-color:var(--or)}
+.bar{display:flex;gap:8px;margin-bottom:12px}
+.list{display:grid;gap:8px}
+.ped{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--yel);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.ped.pago{border-left-color:var(--ok)}
+.ped.expirado,.ped.cancelado{border-left-color:#555;opacity:.65}
+.ped .who{font-weight:700;font-size:16px}
+.ped .meta{color:var(--mute);font-size:13px}
+.ped .nums{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:19px;letter-spacing:.03em;word-break:break-word}
+.ped .acts{display:flex;flex-direction:column;gap:6px}
+.st{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.st.reservado{color:var(--yel)}.st.pago{color:var(--ok)}.st.expirado,.st.cancelado{color:var(--mute)}
+details.card{margin-top:22px}
+details summary{cursor:pointer;font-weight:700;font-size:16px}
+.manual{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.manual .full{grid-column:1/-1}
+.empty{color:var(--mute);padding:20px;text-align:center;background:var(--panel);border:1px dashed var(--line)}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#222;border:1px solid var(--or);padding:10px 16px;z-index:9;display:none;max-width:92vw}
+@media (max-width:620px){.ped{grid-template-columns:1fr}.ped .acts{flex-direction:row;flex-wrap:wrap}.manual{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card login" id="loginBox">
+    <h1>Painel do organizador</h1>
+    <form id="loginForm">
+      <div><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Entrar</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </div>
+
+  <div id="painel" hidden>
+    <header>
+      <h1>Pedidos da arrecadação</h1>
+      <div style="display:flex;gap:8px"><a class="btn ghost" href="./" target="_blank" style="text-decoration:none">Ver site</a><button class="btn ghost" id="sair">Sair</button></div>
+    </header>
+
+    <div class="kpis">
+      <div class="kpi"><b id="kVend">0</b><small>números pagos</small></div>
+      <div class="kpi"><b id="kArr">R$ 0</b><small>arrecadado (pago)</small></div>
+      <div class="kpi"><b id="kRes">0</b><small>reservados aguardando</small></div>
+      <div class="kpi"><b id="kLivre">0</b><small>números livres</small></div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button data-f="reservado" class="on">Aguardando pagamento</button>
+      <button data-f="pago">Pagos</button>
+      <button data-f="outros">Expirados/cancelados</button>
+      <button data-f="todos">Todos</button>
+    </div>
+    <div class="bar">
+      <input id="busca" placeholder="Buscar por nome, telefone, pedido ou número">
+      <button class="btn ghost" id="atualizar" title="Atualizar">↻</button>
+    </div>
+    <div class="list" id="lista"></div>
+
+    <details class="card">
+      <summary>Registrar venda feita por fora do site</summary>
+      <p style="color:var(--mute);margin:8px 0 0">Para quem pagou em dinheiro ou comprou direto com você. Os números já entram como pagos.</p>
+      <form class="manual" id="manualForm">
+        <div><label>Nome</label><input id="mNome" required></div>
+        <div><label>WhatsApp</label><input id="mTel" type="tel" required placeholder="(47) 99999-9999"></div>
+        <div class="full"><label>Números (separados por vírgula ou espaço)</label><input id="mNums" required placeholder="7, 21, 150"></div>
+        <div class="full"><button class="btn" type="submit">Registrar como pago</button></div>
+      </form>
+    </details>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CFG = {
+  supabaseUrl: "https://kdgmxsfvkffepwmsiprn.supabase.co",
+  supabaseKey: "sb_publishable_cyV1AbyKEJ_v_LMbD_1_IQ_71Ju1_EN",
+  total: 490,
+};
+const $ = (s) => document.querySelector(s);
+const brl = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const pad = (n) => String(n).padStart(3, "0");
+const fmtTel = (t) => { const d = String(t).replace(/^55/, ""); return d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : t; };
+const dt = (s) => s ? new Date(s).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function toast(t, ms = 3000) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => (el.style.display = "none"), ms); }
+
+let senha = sessionStorage.getItem("rifa_admin") || "";
+let pedidos = [], filtro = "reservado";
+
+async function rpc(fn, args = {}) {
+  const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/${fn}`, {
+    method: "POST", headers: { apikey: CFG.supabaseKey, "Content-Type": "application/json" }, body: JSON.stringify(args),
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((data && data.message) || `Erro ${r.status}`);
+  if (data && data.erro) throw new Error(data.erro);
+  return data;
+}
+const MSG = {
+  SENHA_INCORRETA: "Senha incorreta.", MUITAS_TENTATIVAS: "Muitas tentativas erradas. Espere 10 minutos.",
+  PEDIDO_NAO_ENCONTRADO: "Pedido não encontrado.", TELEFONE_INVALIDO: "WhatsApp inválido.", NOME_INVALIDO: "Digite o nome.",
+  NUMERO_INVALIDO: `Use números de 1 a ${CFG.total}.`, SEM_NUMEROS: "Informe os números.", MUITOS_NUMEROS: "Máximo de 100 números por vez.",
+};
+function erro(e) {
+  const m = String(e.message);
+  if (m.includes("OCUPADOS")) { const n = m.split("OCUPADOS:")[1]; return `Estes números já estão com outra pessoa: ${n ? n.split(",").map(pad).join(", ") : "confira a lista"}.`; }
+  for (const k in MSG) if (m.includes(k)) return MSG[k];
+  return "Não deu certo. Confira a internet e tente de novo.";
+}
+
+async function carregar() {
+  pedidos = await rpc("rifa_admin_pedidos", { p_senha: senha });
+  render();
+}
+async function entrar() {
+  try {
+    await carregar();
+    sessionStorage.setItem("rifa_admin", senha);
+    $("#loginBox").hidden = true; $("#painel").hidden = false;
+  } catch (e) {
+    sessionStorage.removeItem("rifa_admin");
+    $("#loginBox").hidden = false; $("#painel").hidden = true;
+    $("#loginErr").textContent = erro(e);
+  }
+}
+$("#loginForm").addEventListener("submit", (e) => { e.preventDefault(); senha = $("#senha").value; $("#loginErr").textContent = ""; entrar(); });
+$("#sair").addEventListener("click", () => { sessionStorage.removeItem("rifa_admin"); location.reload(); });
+
+function render() {
+  const pagos = pedidos.filter((p) => p.status === "pago"), res = pedidos.filter((p) => p.status === "reservado");
+  const nPagos = pagos.reduce((a, p) => a + p.numeros.length, 0), nRes = res.reduce((a, p) => a + p.numeros.length, 0);
+  $("#kVend").textContent = nPagos; $("#kArr").textContent = brl(pagos.reduce((a, p) => a + Number(p.valor), 0));
+  $("#kRes").textContent = nRes; $("#kLivre").textContent = CFG.total - nPagos - nRes;
+
+  const q = $("#busca").value.trim().toLowerCase(), qn = q.replace(/\D/g, "");
+  let l = pedidos.filter((p) => filtro === "todos" ? true : filtro === "outros" ? (p.status === "expirado" || p.status === "cancelado") : p.status === filtro);
+  if (q) l = l.filter((p) => p.nome.toLowerCase().includes(q) || p.codigo.toLowerCase().includes(q) || (qn && (p.telefone.includes(qn) || p.numeros.includes(+qn))));
+  $("#lista").innerHTML = l.length ? l.map((p) => `
+    <div class="ped ${p.status}">
+      <div>
+        <div class="st ${p.status}">${{ reservado: "Aguardando pagamento", pago: "Pago", expirado: "Expirado", cancelado: "Cancelado" }[p.status]}</div>
+        <div class="who">${esc(p.nome)} · ${brl(p.valor)}</div>
+        <div class="meta">Pedido ${p.codigo} · <a href="https://wa.me/${p.telefone}" target="_blank" rel="noopener">${fmtTel(p.telefone)}</a> · ${p.numeros.length} nº · feito ${dt(p.criado_em)}${p.status === "reservado" ? ` · expira ${dt(p.expira_em)}` : ""}${p.pago_em ? ` · pago ${dt(p.pago_em)}` : ""}</div>
+        <div class="nums">${p.numeros.map(pad).join(" · ")}</div>
+      </div>
+      <div class="acts">
+        ${p.status !== "pago" ? `<button class="btn ok" data-a="confirmar" data-c="${p.codigo}">Confirmar pagamento</button>` : ""}
+        ${p.status === "reservado" || p.status === "pago" ? `<button class="btn bad" data-a="cancelar" data-c="${p.codigo}">${p.status === "pago" ? "Cancelar venda" : "Liberar números"}</button>` : ""}
+      </div>
+    </div>`).join("") : `<div class="empty">Nenhum pedido aqui.</div>`;
+}
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; filtro = b.dataset.f; document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b)); render(); });
+$("#busca").addEventListener("input", render);
+$("#atualizar").addEventListener("click", () => carregar().then(() => toast("Atualizado")).catch((e) => toast(erro(e))));
+
+$("#lista").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const p = pedidos.find((x) => x.codigo === b.dataset.c); if (!p) return;
+  const acao = b.dataset.a;
+  const pergunta = acao === "confirmar"
+    ? `Confirmar o pagamento de ${p.nome} (${brl(p.valor)})?\nNúmeros: ${p.numeros.map(pad).join(", ")}`
+    : `${p.status === "pago" ? "Cancelar a venda" : "Liberar os números"} de ${p.nome}?\nOs números ${p.numeros.map(pad).join(", ")} voltam a ficar livres.`;
+  if (!confirm(pergunta)) return;
+  b.disabled = true;
+  try {
+    await rpc(acao === "confirmar" ? "rifa_admin_confirmar" : "rifa_admin_cancelar", { p_senha: senha, p_codigo: p.codigo });
+    toast(acao === "confirmar" ? "Pagamento confirmado. Números bloqueados." : "Números liberados.");
+    if (acao === "confirmar") {
+      const txt = `Oi ${p.nome.split(" ")[0]}! Pagamento confirmado ✅\nSeus números da arrecadação: ${p.numeros.map(pad).join(", ")}.\nObrigado pela ajuda! 🚗`;
+      setTimeout(() => { if (confirm("Quer avisar a pessoa no WhatsApp?")) window.open(`https://wa.me/${p.telefone}?text=${encodeURIComponent(txt)}`, "_blank"); }, 50);
+    }
+    await carregar();
+  } catch (err) { toast(erro(err), 5000); b.disabled = false; }
+});
+
+$("#manualForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const nums = $("#mNums").value.split(/[^0-9]+/).filter(Boolean).map(Number);
+  try {
+    const r = await rpc("rifa_admin_venda_manual", { p_senha: senha, p_nome: $("#mNome").value, p_telefone: $("#mTel").value, p_numeros: nums });
+    toast(`Venda registrada (pedido ${r.codigo}).`); e.target.reset(); await carregar();
+  } catch (err) { toast(erro(err), 5000); }
+});
+
+if (senha) entrar();
+setInterval(() => { if (!document.hidden && !$("#painel").hidden) carregar().catch(() => {}); }, 30000);
+</script>
+</body>
+</html>
