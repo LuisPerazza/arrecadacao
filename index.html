@@ -6,7 +6,7 @@
 <title>Ajude a consertar meu carro · Arrecadação</title>
 <meta name="description" content="Escolha seus números, ajude no conserto do carro e concorra a 5 prêmios. R$ 10 por número.">
 <meta property="og:title" content="Ajude a consertar meu carro 🚗">
-<meta property="og:description" content="490 números a R$ 10. Concorra a iPhone 13, RTX 3050, kit de som e mais.">
+<meta property="og:description" content="490 números a R$ 10. Concorra a iPhone 13, RTX 3050, kit de som e mais. Cada pessoa ganha no máximo 1 prêmio.">
 <meta property="og:image" content="carro.jpg">
 <meta name="theme-color" content="#0b0b0d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -139,6 +139,14 @@ input:focus{border-color:var(--or)}
 .box .pix .btn{width:auto;margin:0}
 .resumo{background:#0e0e11;border:1px solid var(--line);padding:10px 12px;font-size:15px}
 
+.regra{margin:14px 0 0;color:#d4d1ca;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--yel);padding:12px 14px}
+.ganhadores{display:grid;gap:8px}
+.ganhador{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:linear-gradient(90deg,#2a1406,var(--panel) 70%);border:1px solid var(--or);padding:12px 16px}
+.ganhador .pos{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:900;font-style:italic;font-size:40px;color:var(--or);line-height:1}
+.ganhador .pr{font-weight:700;font-size:17px}
+.ganhador small{color:var(--mute)}
+.ganhador .num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:30px;color:var(--yel)}
+.encerrado .n:not(.pago):not(.res){opacity:.35;cursor:not-allowed}
 footer{margin-top:40px;color:var(--mute);font-size:13px;padding:24px 0 10px;border-top:1px solid var(--line)}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#222;border:1px solid var(--or);padding:10px 16px;z-index:60;display:none;max-width:90vw;font-size:15px}
 @media (max-width:640px){
@@ -180,9 +188,14 @@ footer{margin-top:40px;color:var(--mute);font-size:13px;padding:24px 0 10px;bord
 <div class="check"></div>
 
 <main class="wrap">
+  <section id="resultado" hidden>
+    <h2>Resultado do sorteio</h2>
+    <div class="ganhadores" id="ganhadores"></div>
+  </section>
   <section>
     <h2>Prêmios</h2>
     <div class="premios" id="premios"></div>
+    <p class="regra">🏆 Cada pessoa pode ganhar <b>apenas 1 prêmio</b>. Se um número da mesma pessoa sair de novo, o sorteio passa para outro participante. Só números pagos concorrem.</p>
   </section>
 
   <section>
@@ -270,11 +283,11 @@ const CFG = {
   pix: "47996770506",
   sorteio: "2026-12-20T20:00:00-03:00",
   premios: [
-    ["iPhone 13 128GB", "R$ 1.500"],
-    ["Placa de vídeo RTX 3050 6GB", "R$ 1.500"],
-    ["Kit Som Automotivo", "R$ 800"],
-    ["Micro-ondas", "R$ 500"],
-    ["Shark Pod", "R$ 100"],
+    "iPhone 13 128GB",
+    "Placa de vídeo RTX 3050 6GB",
+    "Kit Som Automotivo",
+    "Micro-ondas",
+    "Shark Pod",
   ],
 };
 /* ============================ */
@@ -309,6 +322,7 @@ const ERROS = {
   MUITOS_NUMEROS: "Máximo de 100 números por pedido.",
   SEM_NUMEROS: "Escolha pelo menos um número.",
   NUMERO_INVALIDO: "Número inválido.",
+  SORTEIO_JA_REALIZADO: "O sorteio já foi realizado. Não é mais possível escolher números.",
 };
 const msgErro = (e) => { const m = String(e.message || e); for (const k in ERROS) if (m.includes(k)) return ERROS[k]; return "Não deu certo agora. Confira sua internet e tente de novo."; };
 
@@ -318,7 +332,7 @@ function toast(t, ms = 3200) { const el = $("#toast"); el.textContent = t; el.st
 (function () { const img = new Image(); img.onload = () => ($("#heroImg").style.backgroundImage = "url(carro.jpg)"); img.onerror = () => $("#hero").classList.add("sem-foto"); img.src = "carro.jpg"; })();
 
 /* prêmios */
-$("#premios").innerHTML = CFG.premios.map(([n, v], i) => `<div class="premio"><div class="pos">${i + 1}º</div><h3>${n}</h3><small>${v}</small></div>`).join("");
+$("#premios").innerHTML = CFG.premios.map((n, i) => `<div class="premio"><div class="pos">${i + 1}º</div><h3>${n}</h3></div>`).join("");
 $("#waFooter").href = `https://wa.me/${CFG.whatsapp}`;
 
 /* contagem regressiva */
@@ -386,12 +400,14 @@ function renderGrid() {
 }
 $("#grid").addEventListener("click", (e) => {
   const b = e.target.closest(".n"); if (!b || b.disabled) return;
+  if (document.body.classList.contains("encerrado")) return toast(ERROS.SORTEIO_JA_REALIZADO);
   const n = +b.dataset.n;
   if (sel.has(n)) { sel.delete(n); b.classList.remove("sel"); } else { sel.add(n); b.classList.add("sel"); }
   updateCart();
 });
 $("#limpar").addEventListener("click", () => { sel.clear(); renderGrid(); updateCart(); });
 $("#surpresa").addEventListener("click", () => {
+  if (document.body.classList.contains("encerrado")) return toast(ERROS.SORTEIO_JA_REALIZADO);
   const livres = []; for (let i = 1; i <= estado.total; i++) if (!estado.ocupados.has(i) && !sel.has(i)) livres.push(i);
   if (!livres.length) return toast("Não há mais números livres.");
   const n = livres[Math.floor(Math.random() * livres.length)]; sel.add(n); renderGrid(); updateCart(); irPara(n);
@@ -410,12 +426,28 @@ function updateCart() {
 async function carregarEstado() {
   try {
     const d = await rpc("rifa_estado");
-    estado = { total: d.total, preco: Number(d.preco), horas_reserva: d.horas_reserva, ocupados: new Map(d.ocupados.map(([n, s]) => [n, s])) };
+    estado = { total: d.total, preco: Number(d.preco), horas_reserva: d.horas_reserva, ocupados: new Map(d.ocupados.map(([n, s]) => [n, s])), resultado: d.resultado || [] };
+    renderResultado();
     let tirou = [];
     for (const n of sel) if (estado.ocupados.has(n)) { sel.delete(n); tirou.push(n); }
     if (tirou.length) toast(`O(s) número(s) ${tirou.map(pad).join(", ")} acabou de ser escolhido por outra pessoa.`, 5000);
     renderGrid(); updateCart();
   } catch (e) { $("#progTxt").textContent = "Não foi possível carregar os números. Atualize a página."; }
+}
+
+/* resultado do sorteio */
+function renderResultado() {
+  const r = estado.resultado || [], fim = r.length > 0;
+  $("#resultado").hidden = !fim;
+  document.body.classList.toggle("encerrado", fim);
+  if (!fim) return;
+  sel.clear();
+  $("#ganhadores").innerHTML = r.map((g) => `
+    <div class="ganhador"><div class="pos">${g.posicao}º</div>
+      <div><div class="pr">${CFG.premios[g.posicao - 1] || "Prêmio " + g.posicao}</div><small>${g.nome.replace(/[<>&]/g, "")} · WhatsApp final ${g.final}</small></div>
+      <div class="num">nº ${pad(g.numero)}</div></div>`).join("");
+  $(".cd-lbl").textContent = "Sorteio realizado! Confira os ganhadores abaixo.";
+  document.querySelectorAll("#cd div").forEach((d) => (d.hidden = true));
 }
 
 /* pagar */

@@ -51,6 +51,10 @@ details.card{margin-top:22px}
 details summary{cursor:pointer;font-weight:700;font-size:16px}
 .manual{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .manual .full{grid-column:1/-1}
+.sorteio{margin-top:22px;border-top:4px solid var(--or)}
+.gan{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);background:#0e0e11;padding:10px 12px;margin-bottom:6px}
+.gan .p{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:900;font-style:italic;font-size:30px;color:var(--or)}
+.gan .n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:26px;color:var(--yel)}
 .empty{color:var(--mute);padding:20px;text-align:center;background:var(--panel);border:1px dashed var(--line)}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#222;border:1px solid var(--or);padding:10px 16px;z-index:9;display:none;max-width:92vw}
 @media (max-width:620px){.ped{grid-template-columns:1fr}.ped .acts{flex-direction:row;flex-wrap:wrap}.manual{grid-template-columns:1fr}}
@@ -93,6 +97,13 @@ details summary{cursor:pointer;font-weight:700;font-size:16px}
     </div>
     <div class="list" id="lista"></div>
 
+    <section class="card sorteio" id="sorteioBox">
+      <h2 style="font-size:28px">Sorteio</h2>
+      <p style="color:var(--mute);margin:6px 0 12px">Só números <b>pagos</b> concorrem. Cada pessoa ganha <b>no máximo 1 prêmio</b>: se sair outro número de quem já ganhou, o sistema pula para outra pessoa. O sorteio é feito uma única vez e depois as vendas são encerradas.</p>
+      <div id="sorteioRes"></div>
+      <button class="btn" id="sortearBtn" type="button">🎲 Realizar sorteio</button>
+    </section>
+
     <details class="card">
       <summary>Registrar venda feita por fora do site</summary>
       <p style="color:var(--mute);margin:8px 0 0">Para quem pagou em dinheiro ou comprou direto com você. Os números já entram como pagos.</p>
@@ -112,6 +123,7 @@ const CFG = {
   supabaseUrl: "https://kdgmxsfvkffepwmsiprn.supabase.co",
   supabaseKey: "sb_publishable_cyV1AbyKEJ_v_LMbD_1_IQ_71Ju1_EN",
   total: 490,
+  premios: ["iPhone 13 128GB", "Placa de vídeo RTX 3050 6GB", "Kit Som Automotivo", "Micro-ondas", "Shark Pod"],
 };
 const $ = (s) => document.querySelector(s);
 const brl = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -135,7 +147,7 @@ async function rpc(fn, args = {}) {
 }
 const MSG = {
   SENHA_INCORRETA: "Senha incorreta.", MUITAS_TENTATIVAS: "Muitas tentativas erradas. Espere 10 minutos.",
-  PEDIDO_NAO_ENCONTRADO: "Pedido não encontrado.", TELEFONE_INVALIDO: "WhatsApp inválido.", NOME_INVALIDO: "Digite o nome.",
+  PEDIDO_NAO_ENCONTRADO: "Pedido não encontrado.", SORTEIO_JA_REALIZADO: "O sorteio já foi realizado.", TELEFONE_INVALIDO: "WhatsApp inválido.", NOME_INVALIDO: "Digite o nome.",
   NUMERO_INVALIDO: `Use números de 1 a ${CFG.total}.`, SEM_NUMEROS: "Informe os números.", MUITOS_NUMEROS: "Máximo de 100 números por vez.",
 };
 function erro(e) {
@@ -145,10 +157,39 @@ function erro(e) {
   return "Não deu certo. Confira a internet e tente de novo.";
 }
 
+let resultado = [];
 async function carregar() {
   pedidos = await rpc("rifa_admin_pedidos", { p_senha: senha });
-  render();
+  resultado = await rpc("rifa_admin_resultado", { p_senha: senha });
+  render(); renderSorteio();
 }
+function renderSorteio() {
+  const feito = resultado.length > 0;
+  $("#sortearBtn").hidden = feito;
+  if (!feito) { $("#sorteioRes").innerHTML = ""; return; }
+  const linhas = CFG.premios.map((pr, i) => {
+    const g = resultado.find((x) => x.posicao === i + 1);
+    return g ? `<div class="gan"><div class="p">${i + 1}º</div><div><b>${esc(pr)}</b><br>${esc(g.nome)} · <a href="https://wa.me/${g.telefone}" target="_blank" rel="noopener">${fmtTel(g.telefone)}</a></div><div class="n">nº ${pad(g.numero)}</div></div>`
+             : `<div class="gan"><div class="p">${i + 1}º</div><div><b>${esc(pr)}</b><br><span style="color:var(--mute)">Sem ganhador: não havia outra pessoa com número pago.</span></div><div></div></div>`;
+  });
+  $("#sorteioRes").innerHTML = `<p style="color:var(--ok);font-weight:700;margin:0 0 8px">✅ Sorteio realizado em ${dt(resultado[0].sorteado_em)}</p>` + linhas.join("");
+}
+$("#sortearBtn").addEventListener("click", async () => {
+  const pagos = pedidos.filter((p) => p.status === "pago");
+  const pessoas = new Set(pagos.map((p) => p.telefone)).size;
+  const res = pedidos.filter((p) => p.status === "reservado").reduce((a, p) => a + p.numeros.length, 0);
+  if (!pessoas) return toast("Ainda não há números pagos para sortear.");
+  let aviso = `Realizar o sorteio agora?\n\n${pessoas} pessoa(s) com números pagos vão concorrer aos ${CFG.premios.length} prêmios.`;
+  if (res) aviso += `\n\nAtenção: ${res} número(s) reservado(s) e ainda não pago(s) ficam FORA do sorteio.`;
+  if (pessoas < CFG.premios.length) aviso += `\n\nComo só há ${pessoas} pessoa(s), ${CFG.premios.length - pessoas} prêmio(s) ficarão sem ganhador.`;
+  aviso += "\n\nO sorteio não pode ser refeito e as vendas serão encerradas.";
+  if (!confirm(aviso)) return;
+  if (!confirm("Tem certeza? Esta ação é definitiva.")) return;
+  $("#sortearBtn").disabled = true;
+  try { resultado = await rpc("rifa_admin_sortear", { p_senha: senha, p_premios: CFG.premios.length }); renderSorteio(); toast("Sorteio realizado!"); await carregar(); }
+  catch (e) { toast(erro(e), 5000); }
+  finally { $("#sortearBtn").disabled = false; }
+});
 async function entrar() {
   try {
     await carregar();
