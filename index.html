@@ -201,7 +201,7 @@ footer{margin-top:40px;color:var(--mute);font-size:13px;padding:24px 0 10px;bord
   <section>
     <h2>Como funciona</h2>
     <div class="passos">
-      <div class="passo"><p>Cadastre seu <b>nome</b> e <b>WhatsApp</b>.</p></div>
+      <div class="passo"><p>Cadastre seu <b>nome e sobrenome</b> e seu <b>WhatsApp</b>.</p></div>
       <div class="passo"><p>Toque nos números livres que quiser e clique em <b>Pagar</b>. Eles ficam reservados para você.</p></div>
       <div class="passo"><p>Envie o pedido no <b>WhatsApp</b> e faça o <b>Pix</b> do valor.</p></div>
       <div class="passo"><p>Quando o pagamento for confirmado, seus números ficam <b>garantidos</b>.</p></div>
@@ -212,7 +212,7 @@ footer{margin-top:40px;color:var(--mute);font-size:13px;padding:24px 0 10px;bord
     <h2>Seu cadastro</h2>
     <div class="card cad" id="cadBox">
       <form id="cadForm" novalidate>
-        <div><label for="fNome">Nome</label><input id="fNome" autocomplete="name" maxlength="80" placeholder="Seu nome" required></div>
+        <div><label for="fNome">Nome e sobrenome</label><input id="fNome" autocomplete="name" maxlength="80" placeholder="Ex.: Maria Silva" required></div>
         <div><label for="fTel">WhatsApp</label><input id="fTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(47) 99999-9999" required></div>
         <button class="btn" type="submit" id="cadBtn">Cadastrar</button>
       </form>
@@ -298,6 +298,8 @@ const pad = (n) => String(n).padStart(3, "0");
 /* telefone: aceita com ou sem +55 / 0 na frente; devolve só DDD + número */
 const telLocal = (v) => { let d = String(v).replace(/\D/g, "").replace(/^0+/, ""); if (d.length > 11 && d.startsWith("55")) d = d.slice(2); return d.slice(0, 11); };
 const telOk = (v) => { const d = telLocal(v); return (d.length === 10 || (d.length === 11 && d[2] === "9")) && d[0] !== "0"; };
+/* nome: pelo menos 2 palavras com 2+ letras (nome e sobrenome) */
+const nomeCompleto = (n) => String(n).trim().split(/\s+/).filter((w) => w.replace(/[^\p{L}]/gu, "").length >= 2).length >= 2;
 const fmtTel = (t) => { const d = String(t).replace(/\D/g, "").replace(/^55/, ""); return d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : t; };
 
 let estado = { total: 490, preco: 10, horas_reserva: 12, ocupados: new Map() };
@@ -320,6 +322,7 @@ async function rpc(fn, args = {}) {
 const ERROS = {
   TELEFONE_INVALIDO: "WhatsApp inválido. Use DDD + número, ex.: (47) 99999-9999.",
   NOME_INVALIDO: "Digite seu nome.",
+  NOME_INCOMPLETO: "Digite nome e sobrenome, ex.: Maria Silva.",
   CADASTRO_INVALIDO: "Seu cadastro não foi encontrado. Cadastre-se de novo.",
   MUITAS_RESERVAS: "Você já tem 3 pedidos aguardando pagamento. Pague ou aguarde antes de reservar mais.",
   MUITOS_NUMEROS: "Máximo de 100 números por pedido.",
@@ -359,9 +362,10 @@ function renderUser() {
 }
 $("#cadForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const nome = $("#fNome").value.trim(), tel = $("#fTel").value.trim();
+  const nome = $("#fNome").value.trim().replace(/\s+/g, " "), tel = $("#fTel").value.trim();
   $("#cadMsg").className = "msg err";
   if (nome.length < 2) return ($("#cadMsg").textContent = ERROS.NOME_INVALIDO);
+  if (!nomeCompleto(nome)) return ($("#cadMsg").textContent = ERROS.NOME_INCOMPLETO);
   if (!telOk(tel)) return ($("#cadMsg").textContent = ERROS.TELEFONE_INVALIDO);
   $("#cadBtn").disabled = true; $("#cadMsg").textContent = "";
   try {

@@ -108,7 +108,7 @@ details summary{cursor:pointer;font-weight:700;font-size:16px}
       <summary>Registrar venda feita por fora do site</summary>
       <p style="color:var(--mute);margin:8px 0 0">Para quem pagou em dinheiro ou comprou direto com você. Os números já entram como pagos.</p>
       <form class="manual" id="manualForm">
-        <div><label>Nome</label><input id="mNome" required></div>
+        <div><label>Nome e sobrenome</label><input id="mNome" required placeholder="Maria Silva"></div>
         <div><label>WhatsApp</label><input id="mTel" type="tel" required placeholder="(47) 99999-9999"></div>
         <div class="full"><label>Números (separados por vírgula ou espaço)</label><input id="mNums" required placeholder="7, 21, 150"></div>
         <div class="full"><button class="btn" type="submit">Registrar como pago</button></div>
@@ -147,7 +147,7 @@ async function rpc(fn, args = {}) {
 }
 const MSG = {
   SENHA_INCORRETA: "Senha incorreta.", MUITAS_TENTATIVAS: "Muitas tentativas erradas. Espere 10 minutos.",
-  PEDIDO_NAO_ENCONTRADO: "Pedido não encontrado.", SORTEIO_JA_REALIZADO: "O sorteio já foi realizado.", TELEFONE_INVALIDO: "WhatsApp inválido.", NOME_INVALIDO: "Digite o nome.",
+  PEDIDO_NAO_ENCONTRADO: "Pedido não encontrado.", SORTEIO_JA_REALIZADO: "O sorteio já foi realizado.", TELEFONE_INVALIDO: "WhatsApp inválido.", NOME_INVALIDO: "Digite o nome.", NOME_INCOMPLETO: "Digite nome e sobrenome.",
   NUMERO_INVALIDO: `Use números de 1 a ${CFG.total}.`, SEM_NUMEROS: "Informe os números.", MUITOS_NUMEROS: "Máximo de 100 números por vez.",
 };
 function erro(e) {
