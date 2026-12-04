@@ -295,6 +295,9 @@ const CFG = {
 const $ = (s) => document.querySelector(s);
 const brl = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const pad = (n) => String(n).padStart(3, "0");
+/* telefone: aceita com ou sem +55 / 0 na frente; devolve só DDD + número */
+const telLocal = (v) => { let d = String(v).replace(/\D/g, "").replace(/^0+/, ""); if (d.length > 11 && d.startsWith("55")) d = d.slice(2); return d.slice(0, 11); };
+const telOk = (v) => { const d = telLocal(v); return (d.length === 10 || (d.length === 11 && d[2] === "9")) && d[0] !== "0"; };
 const fmtTel = (t) => { const d = String(t).replace(/\D/g, "").replace(/^55/, ""); return d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : t; };
 
 let estado = { total: 490, preco: 10, horas_reserva: 12, ocupados: new Map() };
@@ -359,10 +362,10 @@ $("#cadForm").addEventListener("submit", async (ev) => {
   const nome = $("#fNome").value.trim(), tel = $("#fTel").value.trim();
   $("#cadMsg").className = "msg err";
   if (nome.length < 2) return ($("#cadMsg").textContent = ERROS.NOME_INVALIDO);
-  if (tel.replace(/\D/g, "").length < 10) return ($("#cadMsg").textContent = ERROS.TELEFONE_INVALIDO);
+  if (!telOk(tel)) return ($("#cadMsg").textContent = ERROS.TELEFONE_INVALIDO);
   $("#cadBtn").disabled = true; $("#cadMsg").textContent = "";
   try {
-    user = await rpc("rifa_cadastrar", { p_nome: nome, p_telefone: tel });
+    user = await rpc("rifa_cadastrar", { p_nome: nome, p_telefone: telLocal(tel) });
     localStorage.setItem("rifa_user", JSON.stringify(user));
     renderUser(); carregarMeus();
     toast("Cadastro feito! Agora escolha seus números.");
@@ -371,8 +374,10 @@ $("#cadForm").addEventListener("submit", async (ev) => {
   finally { $("#cadBtn").disabled = false; }
 });
 $("#fTel").addEventListener("input", (e) => {
-  const d = e.target.value.replace(/\D/g, "").slice(0, 11);
-  e.target.value = d.length > 6 ? `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d;
+  const bruto = e.target.value.replace(/\D/g, "").replace(/^0+/, "");
+  const cc = bruto.length > 11 && bruto.startsWith("55") ? "+55 " : "";
+  const d = telLocal(bruto);
+  e.target.value = cc + (d.length > 6 ? `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d);
 });
 $("#sairBtn").addEventListener("click", () => { localStorage.removeItem("rifa_user"); user = null; meus.clear(); renderUser(); renderGrid(); });
 
